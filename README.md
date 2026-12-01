@@ -96,6 +96,56 @@ Rotas privadas exigem o cabeçalho `Authorization: Bearer <token>`. Erros seguem
 - A instituição só gerencia as próprias necessidades e recebimentos.
 - Senhas são guardadas com BCrypt; dados de contato do doador nunca são expostos.
 
+
+## Design patterns utilizados
+
+Todos os padrões abaixo existem no código. Os caminhos são relativos a `src/main/java/com/hubdoacoes/` (back-end) e `src/main/resources/static/js/` (front-end).
+
+### Arquitetura e organização
+
+| Padrão | Onde | Por quê |
+|---|---|---|
+| **MVC (por módulo)** | Back-end: `<modulo>/controller` (Controller), `<modulo>/domain` com entidades, repositórios e services (Model) e `domain/dto/response` (View em JSON). Front-end: `modules/<modulo>/controller.js`, `model.js` e `view.js` | Separa quem recebe a entrada, quem aplica as regras e quem formata a saída. Cada módulo é revisável e testável sozinho, e a regra de negócio nunca depende da camada web |
+| **Service Layer** | `cadastro/service/*Service`, `necessidade/service/NecessidadeService`, `DoacaoService` | Concentra os casos de uso e a transação em um só lugar; os controllers ficam finos e só traduzem HTTP |
+| **Facade entre módulos** | `cadastro/CadastroConsulta` (implementada em `cadastro/service/CadastroConsultaImpl`) e `necessidade/NecessidadeConsulta` (`necessidade/service/NecessidadeConsultaImpl`) | Um módulo expõe aos outros uma interface pequena e estável e esconde entidades e repositórios. Por isso `necessidade` consegue os dados públicos de uma instituição sem acessar as classes internas de `cadastro`. O ArchUnit (`ArquiteturaTest`) garante essa fronteira |
+| **Repository** | `*/repository/*Repository` (interfaces Spring Data) | Isola o acesso a dados; as regras de negócio não conhecem SQL, e a troca do H2 por PostgreSQL não afeta os services |
+| **Dependency Injection (IoC)** | Injeção por construtor em todos os controllers, services e mappers | Dependências explícitas, objetos imutáveis e facilidade de trocar implementações nos testes |
+
+### Modelagem de domínio (DDD tático)
+
+| Padrão | Onde | Por quê |
+|---|---|---|
+| **Aggregate e Aggregate Root** | `necessidade/domain/entity/Necessidade` é a raiz e contém as `Doacao` | Todas as mudanças de quantidade e status passam pela raiz (`registrarDoacao`, `confirmarDoacao`, `encerrar`), o que garante as regras RN07, RN08 e RN13 e que o restante nunca fique negativo |
+| **Rich Domain Model (Tell, Don't Ask)** | `Necessidade`, `Doacao` | Os services mandam a entidade agir (`necessidade.confirmarDoacao(...)`) em vez de alterar campos de fora, então a regra existe em um só lugar |
+| **Value Object** | `cadastro/domain/entity/Endereco` (embutido na instituição), records de resposta e de consulta (`InstituicaoPublica`) | Objetos sem identidade própria e imutáveis, definidos pelos valores |
+| **Static Factory Method** | `shared/security/UsuarioAutenticado.de(Jwt)`, `shared/exception/ApiErrorResponse.of(...)` | Nomes que dizem a intenção e que escondem como o objeto é montado a partir do token ou do erro |
+
+### Objetos de transferência e conversão
+
+| Padrão | Onde | Por quê |
+|---|---|---|
+| **DTO** | `*/domain/dto/request` e `*/domain/dto/response` | A API nunca expõe entidades: evita vazar `senhaHash` ou contatos do doador (RNF05) e permite um response por público (pública, detalhe, da instituição) |
+| **Mapper (MapStruct)** | `*/domain/mapper/*Mapper` (interfaces `@Mapper(componentModel = "spring")`) | Toda conversão entre request, entidade e response é gerada em compilação, sem código repetitivo e sem erro de cópia de campo |
+| **Result / Parameter Object** | `necessidade/service/NecessidadeComInstituicao`, `MinhasNecessidades`, `DoacaoComNomeDoador` | Agrupam dados vindos de módulos diferentes em um valor tipado, que o mapper converte no response |
+
+### Comportamento, segurança e concorrência
+
+| Padrão | Onde | Por quê |
+|---|---|---|
+| **Chain of Responsibility** | `shared/security/SecurityConfig` (`SecurityFilterChain`) | Cada requisição passa por filtros em sequência (JWT, autorização por perfil e por rota) e só chega ao controller se todos permitirem |
+| **Strategy** | `PasswordEncoder` injetado em `cadastro/service/DoadorService`, `InstituicaoService` e `AuthService`; implementação `BCryptPasswordEncoder` definida em `SecurityConfig` | O service depende da interface, não do algoritmo de hash; trocar BCrypt por outro algoritmo é mudar um bean (RNF07) |
+| **Centralized Exception Handling (Controller Advice)** | `shared/exception/GlobalExceptionHandler` com `RegraDeNegocioException`, `AcessoNegadoException`, `RecursoNaoEncontradoException` e `CredenciaisInvalidasException` | O domínio lança exceções de negócio sem saber de HTTP, e um ponto único as traduz em 409, 403, 404 e 401 no formato `{status, mensagem, erros}` (RNF08) |
+| **Pessimistic Locking** | `necessidade/repository/NecessidadeRepository.buscarParaAtualizar` (`@Lock(PESSIMISTIC_WRITE)`), usado em `DoacaoService.registrar` e `confirmar` e em `NecessidadeService.encerrar` | Serializa as alterações de uma mesma necessidade, para confirmações simultâneas não perderem incremento (RNF06) |
+| **Singleton** | Todos os beans Spring (`@Service`, `@Component`, `@RestController`) | Uma única instância sem estado compartilhada pela aplicação, gerenciada pelo contêiner |
+
+### Front-end
+
+| Padrão | Onde | Por quê |
+|---|---|---|
+| **Front Controller e Registry** | `shared/roteador.js` (`registrarTela`, `go`) | Um único ponto decide qual tela mostrar, aplica a regra de perfil (`EXIGE_PERFIL`) e cada módulo registra suas telas sem o roteador conhecê-las |
+| **Observer** | `shared/roteador.js` (`aoNavegar`) com `shared/menu.js` | O menu se atualiza sozinho a cada navegação, sem acoplamento com as telas |
+| **Module** | Módulos ES nativos em `modules/<modulo>/` e `shared/` | Escopo isolado por arquivo, dependências explícitas por `import` e nenhuma variável global |
+| **Proxy de acesso (gateway de API)** | `shared/api.js` | Centraliza `fetch`, token JWT e conversão de erros em `ApiError` com mapa por campo, em vez de repetir isso em cada tela |
 ## Fora do MVP
 
 Edição de necessidade, histórico de doações do doador, campanhas, registro direto de recebimento e PostgreSQL com Docker.
