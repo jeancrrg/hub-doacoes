@@ -1,6 +1,8 @@
 package com.hubdoacoes.necessidade.domain.entity;
 
+import com.hubdoacoes.shared.exception.RecursoNaoEncontradoException;
 import com.hubdoacoes.shared.exception.RegraDeNegocioException;
+import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
@@ -8,7 +10,13 @@ import jakarta.persistence.Enumerated;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.persistence.OneToMany;
+import jakarta.persistence.OrderBy;
 import jakarta.persistence.Table;
+
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
 
 @Entity
 @Table(name = "necessidade")
@@ -45,6 +53,10 @@ public class Necessidade {
     @Column(nullable = false)
     private Long codigoInstituicao;
 
+    @OneToMany(mappedBy = "necessidade", cascade = CascadeType.ALL, orphanRemoval = true)
+    @OrderBy("dataDoacao DESC, codigo DESC")
+    private List<Doacao> doacoes = new ArrayList<>();
+
     protected Necessidade() {
     }
 
@@ -78,14 +90,34 @@ public class Necessidade {
         this.status = StatusNecessidade.ENCERRADA;
     }
 
-    public void registrarRecebimento(int quantidadeRecebida) {
-        if (quantidadeRecebida <= 0) {
-            throw new IllegalArgumentException("A quantidade recebida deve ser maior que zero");
+    public Doacao registrarDoacao(Long codigoDoador, int quantidade) {
+        if (quantidade <= 0) {
+            throw new IllegalArgumentException("A quantidade doada deve ser maior que zero");
         }
         if (!estaDisponivel()) {
-            throw new RegraDeNegocioException("Somente necessidades Aberta ou Parcialmente Atendida podem receber doações");
+            throw new RegraDeNegocioException("Esta necessidade não está mais disponível para doações");
         }
-        this.quantidadeAtendida = Math.min(quantidadeNecessaria, quantidadeAtendida + quantidadeRecebida);
+        Doacao doacao = new Doacao(this, codigoDoador, quantidade);
+        doacoes.add(doacao);
+        return doacao;
+    }
+
+    public Doacao buscarDoacao(Long codigoDoacao) {
+        return doacoes.stream()
+                .filter(d -> codigoDoacao.equals(d.getCodigo()))
+                .findFirst()
+                .orElseThrow(() -> new RecursoNaoEncontradoException("Doação não encontrada: " + codigoDoacao));
+    }
+
+    public void confirmarDoacao(Doacao doacao) {
+        if (!doacoes.contains(doacao)) {
+            throw new IllegalArgumentException("A doação informada não pertence a esta necessidade");
+        }
+        if (!estaDisponivel()) {
+            throw new RegraDeNegocioException("Esta necessidade não aceita mais confirmações de recebimento");
+        }
+        doacao.confirmar();
+        this.quantidadeAtendida += doacao.getQuantidadeDoada();
         reavaliarStatus();
     }
 
@@ -137,5 +169,9 @@ public class Necessidade {
 
     public Long getCodigoInstituicao() {
         return codigoInstituicao;
+    }
+
+    public List<Doacao> getDoacoes() {
+        return Collections.unmodifiableList(doacoes);
     }
 }

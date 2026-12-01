@@ -1,6 +1,7 @@
 package com.hubdoacoes.cadastro.service;
 
 import com.hubdoacoes.cadastro.CadastroConsulta;
+import com.hubdoacoes.cadastro.domain.entity.Doador;
 import com.hubdoacoes.cadastro.domain.mapper.InstituicaoMapper;
 import com.hubdoacoes.cadastro.repository.DoadorRepository;
 import com.hubdoacoes.cadastro.repository.InstituicaoRepository;
@@ -45,6 +46,12 @@ public class CadastroConsultaImpl implements CadastroConsulta {
             return Set.of();
         }
         return new HashSet<>(instituicaoRepository.findCodigosPorNomeOuBairro(padrao));
+    }
+
+    @Override
+    public Map<Long, String> nomesDosDoadores(Collection<Long> codigos) {
+        return doadorRepository.findAllById(codigos).stream()
+                .collect(Collectors.toMap(Doador::getCodigo, Doador::getNome));
     }
 
     @Override

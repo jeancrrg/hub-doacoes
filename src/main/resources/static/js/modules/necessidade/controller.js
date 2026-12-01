@@ -3,14 +3,19 @@ import { abrirDialogo, fecharDialogo } from '../../shared/dialogo.js';
 import { exibirErros, limparErros, validarObrigatorios, valores } from '../../shared/formulario.js';
 import { go, registrarTela, toast } from '../../shared/roteador.js';
 import { encerrarSessao, sessaoAtual } from '../../shared/sessao.js';
-import { cadastrar, detalhar, encerrar, listarDisponiveis, minhasNecessidades } from './model.js';
 import {
-    htmlConfirmarEncerramento, htmlNovaNecessidade, renderizarComoFunciona, renderizarDetalhe, renderizarErroDetalhe,
-    renderizarErroListagem, renderizarExplorar, renderizarPainel, renderizarResultados,
+    cadastrar, confirmarRecebimento, detalhar, encerrar, listarDisponiveis, listarDoacoes, minhasNecessidades,
+    registrarDoacao,
+} from './model.js';
+import {
+    htmlConfirmarEncerramento, htmlDoacao, htmlNovaNecessidade, htmlRecebimentos, renderizarComoFunciona,
+    renderizarDetalhe, renderizarErroDetalhe, renderizarErroListagem, renderizarExplorar, renderizarPainel,
+    renderizarResultados,
 } from './view.js';
 
 const ESPERA_DA_BUSCA_MS = 300;
 const filtros = { busca: '', categoria: '' };
+let necessidadesDoPainel = [];
 
 function sessaoExpirada(erro) {
     if (erro instanceof ApiError && erro.status === 401) {
@@ -20,6 +25,10 @@ function sessaoExpirada(erro) {
         return true;
     }
     return false;
+}
+
+function mensagemDoErro(erro, padrao) {
+    return erro instanceof ApiError ? erro.mensagem : padrao;
 }
 
 async function atualizarResultados() {
@@ -60,29 +69,107 @@ function telaComoFunciona(app) {
 
 async function telaDetalhe(app, params) {
     try {
-        renderizarDetalhe(app, await detalhar(params.codigo));
+        const necessidade = await detalhar(params.codigo);
+        const sessao = sessaoAtual();
+        renderizarDetalhe(app, necessidade, !sessao || sessao.perfil === 'DOADOR');
         document.getElementById('orientacoes').addEventListener('click',
             () => toast('Confira o endereço, os horários e as condições dos itens nesta tela.'));
+        const doar = document.getElementById('doar');
+        if (doar) doar.addEventListener('click', () => iniciarDoacao(necessidade));
     } catch {
         renderizarErroDetalhe(app);
     }
     document.getElementById('voltar').addEventListener('click', () => go('explore'));
 }
 
-async function telaPainel(app) {
-    let painel;
-    try {
-        painel = await minhasNecessidades();
-    } catch (erro) {
-        if (!sessaoExpirada(erro)) toast('Não foi possível carregar suas necessidades.');
+function iniciarDoacao(necessidade) {
+    if (!sessaoAtual()) {
+        toast('Entre como doador para registrar uma doação.');
+        go('login');
         return;
     }
+    abrirDialogo(htmlDoacao(necessidade));
+    const form = document.getElementById('formDoacao');
+    document.getElementById('cancelar').addEventListener('click', fecharDialogo);
+    form.addEventListener('submit', async e => {
+        e.preventDefault();
+        limparErros(form);
+        const erros = validarObrigatorios(form);
+        if (Object.keys(erros).length) { exibirErros(form, erros); return; }
+        try {
+            await registrarDoacao(necessidade.codigo, Number(valores(form).quantidade));
+            fecharDialogo();
+            toast('Doação registrada. Aguarde a confirmação do recebimento pela instituição.');
+            go('detail', { codigo: necessidade.codigo });
+        } catch (erro) {
+            if (sessaoExpirada(erro)) { fecharDialogo(); return; }
+            exibirErros(form, erro instanceof ApiError ? erro.porCampo : {},
+                mensagemDoErro(erro, 'Não foi possível registrar a doação. Tente novamente.'));
+        }
+    });
+}
+
+async function carregarPainel(app) {
+    const painel = await minhasNecessidades();
+    necessidadesDoPainel = painel.necessidades;
     renderizarPainel(app, sessaoAtual().nome, painel);
     document.getElementById('nova').addEventListener('click', abrirNovaNecessidade);
     app.querySelector('tbody').addEventListener('click', e => {
-        const botao = e.target.closest('[data-encerrar]');
-        if (botao && !botao.disabled) confirmarEncerramento(botao.dataset.encerrar);
+        const encerrarBotao = e.target.closest('[data-encerrar]');
+        if (encerrarBotao && !encerrarBotao.disabled) {
+            confirmarEncerramento(encerrarBotao.dataset.encerrar);
+            return;
+        }
+        const recebimentos = e.target.closest('[data-recebimentos]');
+        if (recebimentos) abrirRecebimentos(Number(recebimentos.dataset.recebimentos));
     });
+}
+
+async function telaPainel(app) {
+    try {
+        await carregarPainel(app);
+    } catch (erro) {
+        if (!sessaoExpirada(erro)) toast('Não foi possível carregar suas necessidades.');
+    }
+}
+
+async function abrirRecebimentos(codigo) {
+    const necessidade = necessidadesDoPainel.find(n => n.codigo === codigo);
+    let doacoes;
+    try {
+        doacoes = await listarDoacoes(codigo);
+    } catch (erro) {
+        if (!sessaoExpirada(erro)) toast(mensagemDoErro(erro, 'Não foi possível carregar os recebimentos.'));
+        return;
+    }
+    const podeConfirmar = necessidade.status === 'ABERTA' || necessidade.status === 'PARCIALMENTE_ATENDIDA';
+    abrirDialogo(htmlRecebimentos(necessidade, doacoes, podeConfirmar));
+    document.getElementById('fechar').addEventListener('click', fecharDialogo);
+    document.querySelector('#modal tbody').addEventListener('click', e => {
+        const botao = e.target.closest('[data-confirmar]');
+        if (botao) confirmarDoacao(codigo, botao);
+    });
+}
+
+async function confirmarDoacao(codigoNecessidade, botao) {
+    botao.disabled = true;
+    try {
+        await confirmarRecebimento(codigoNecessidade, botao.dataset.confirmar);
+    } catch (erro) {
+        fecharDialogo();
+        if (!sessaoExpirada(erro)) toast(mensagemDoErro(erro, 'Não foi possível confirmar o recebimento.'));
+        go('dashboard');
+        return;
+    }
+    toast('Recebimento confirmado. Quantidades atualizadas.');
+    fecharDialogo();
+    try {
+        await carregarPainel(document.getElementById('app'));
+    } catch {
+        go('dashboard');
+        return;
+    }
+    abrirRecebimentos(codigoNecessidade);
 }
 
 function confirmarEncerramento(codigo) {
@@ -95,7 +182,7 @@ function confirmarEncerramento(codigo) {
             toast('Necessidade encerrada.');
         } catch (erro) {
             fecharDialogo();
-            if (!sessaoExpirada(erro)) toast(erro instanceof ApiError ? erro.mensagem : 'Não foi possível encerrar.');
+            if (!sessaoExpirada(erro)) toast(mensagemDoErro(erro, 'Não foi possível encerrar.'));
         }
         go('dashboard');
     });
@@ -117,8 +204,8 @@ function abrirNovaNecessidade() {
             go('dashboard');
         } catch (erro) {
             if (sessaoExpirada(erro)) { fecharDialogo(); return; }
-            if (erro instanceof ApiError) exibirErros(form, erro.porCampo, erro.mensagem);
-            else exibirErros(form, {}, 'Não foi possível publicar. Tente novamente.');
+            exibirErros(form, erro instanceof ApiError ? erro.porCampo : {},
+                mensagemDoErro(erro, 'Não foi possível publicar. Tente novamente.'));
         }
     });
 }

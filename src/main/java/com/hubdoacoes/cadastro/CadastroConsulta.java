@@ -14,6 +14,8 @@ public interface CadastroConsulta {
 
     Map<Long, InstituicaoPublica> instituicoesPublicas(Collection<Long> codigos);
 
+    Map<Long, String> nomesDosDoadores(Collection<Long> codigos);
+
     record InstituicaoPublica(Long codigo, String nome, String bairro, String endereco,
                               String telefone, String horarios, String orientacoes) {
     }

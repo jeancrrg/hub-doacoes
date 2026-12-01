@@ -49,9 +49,9 @@ export function renderizarComoFunciona(app) {
     app.innerHTML = '<div class="eyebrow">Doar com informação</div><h1>Da intenção à entrega.</h1><p class="muted">O Hub aproxima você das necessidades locais. A entrega dos itens acontece diretamente na instituição.</p>' + passos() + '<div class="notice">Confira o tipo de item, a quantidade ainda necessária e as condições de recebimento antes de realizar a entrega.</div><button id="explorar">Explorar necessidades</button>';
 }
 
-export function renderizarDetalhe(app, n) {
+export function renderizarDetalhe(app, n, podeDoar) {
     const unidade = esc(rotuloUnidade(n.unidade));
-    app.innerHTML = `<button class="back" id="voltar">← Voltar às necessidades</button><div class="detail"><section class="panel"><span class="badge">${esc(rotuloCategoria(n.categoria))} · ${esc(rotuloStatus(n.status))}</span><h1 style="font-size:36px">${esc(n.item)}</h1><p class="muted">${esc(n.instituicao.nome)} · ${esc(n.instituicao.bairro)}</p><div class="cover" style="border-radius:12px;height:170px">${ICONES[n.categoria] || '♡'}</div><h3>Sobre esta necessidade</h3><p>${esc(n.descricao)}</p><h3>O que a instituição precisa</h3><p>${esc(n.item)} · Meta: ${n.quantidadeNecessaria} ${unidade}</p><progress max="${n.quantidadeNecessaria}" value="${Math.min(n.quantidadeAtendida, n.quantidadeNecessaria)}"></progress><p class="muted">${n.quantidadeAtendida} recebidos · ${n.quantidadeRestante} ainda necessários</p></section><aside class="panel"><div class="eyebrow">Sua contribuição começa aqui</div><h2>Como entregar</h2><h3>📍 Local</h3><p>${esc(n.orientacoes.endereco)}</p><h3>◷ Horários</h3><p>${esc(n.orientacoes.horarios)}</p><h3>Condições dos itens</h3><p>${esc(n.orientacoes.condicoes)}</p><h3>Contato da instituição</h3><p>${esc(n.orientacoes.telefone)}</p><div class="notice">A entrega ocorre diretamente na instituição. Somente o recebimento confirmado atualiza as quantidades.</div><button id="orientacoes">Consultar orientações</button></aside></div>`;
+    app.innerHTML = `<button class="back" id="voltar">← Voltar às necessidades</button><div class="detail"><section class="panel"><span class="badge">${esc(rotuloCategoria(n.categoria))} · ${esc(rotuloStatus(n.status))}</span><h1 style="font-size:36px">${esc(n.item)}</h1><p class="muted">${esc(n.instituicao.nome)} · ${esc(n.instituicao.bairro)}</p><div class="cover" style="border-radius:12px;height:170px">${ICONES[n.categoria] || '♡'}</div><h3>Sobre esta necessidade</h3><p>${esc(n.descricao)}</p><h3>O que a instituição precisa</h3><p>${esc(n.item)} · Meta: ${n.quantidadeNecessaria} ${unidade}</p><progress max="${n.quantidadeNecessaria}" value="${Math.min(n.quantidadeAtendida, n.quantidadeNecessaria)}"></progress><p class="muted">${n.quantidadeAtendida} recebidos · ${n.quantidadeRestante} ainda necessários</p></section><aside class="panel"><div class="eyebrow">Sua contribuição começa aqui</div><h2>Como entregar</h2><h3>📍 Local</h3><p>${esc(n.orientacoes.endereco)}</p><h3>◷ Horários</h3><p>${esc(n.orientacoes.horarios)}</p><h3>Condições dos itens</h3><p>${esc(n.orientacoes.condicoes)}</p><h3>Contato da instituição</h3><p>${esc(n.orientacoes.telefone)}</p><div class="notice">A entrega ocorre diretamente na instituição. Somente o recebimento confirmado atualiza as quantidades.</div><div class="row">${podeDoar ? '<button id="doar">Quero doar</button>' : ''}<button class="secondary" id="orientacoes">Consultar orientações</button></div></aside></div>`;
 }
 
 export function renderizarErroDetalhe(app) {
@@ -61,7 +61,7 @@ export function renderizarErroDetalhe(app) {
 function linhaDaTabela(n) {
     const unidade = esc(rotuloUnidade(n.unidade));
     const encerravel = n.status === 'ABERTA' || n.status === 'PARCIALMENTE_ATENDIDA';
-    return `<tr><td><strong>${esc(n.item)}</strong><br><small>${esc(rotuloCategoria(n.categoria))} (${unidade})</small></td><td>${n.quantidadeAtendida} / ${n.quantidadeNecessaria}</td><td><span class="badge">${esc(rotuloStatus(n.status))}</span></td><td><button class="secondary" data-encerrar="${n.codigo}"${encerravel ? '' : ' disabled'}>Encerrar</button></td></tr>`;
+    return `<tr><td><strong>${esc(n.item)}</strong><br><small>${esc(rotuloCategoria(n.categoria))} (${unidade})</small></td><td>${n.quantidadeAtendida} / ${n.quantidadeNecessaria}</td><td><span class="badge">${esc(rotuloStatus(n.status))}</span></td><td><button data-recebimentos="${n.codigo}"${encerravel ? '' : ' class="secondary"'}>${encerravel ? 'Registrar recebimento' : 'Ver recebimentos'}</button> <button class="secondary" data-encerrar="${n.codigo}"${encerravel ? '' : ' disabled'}>Encerrar</button></td></tr>`;
 }
 
 export function renderizarPainel(app, nomeInstituicao, painel) {
@@ -85,4 +85,37 @@ export function htmlNovaNecessidade() {
 <div class="field"><label for="quantidade">Quantidade necessária</label><input id="quantidade" name="quantidadeNecessaria" type="number" min="1" step="1" required><small class="erro-campo" data-erro-para="quantidadeNecessaria" role="alert"></small></div>
 <div class="notice" id="erroGeral" role="alert" hidden></div>
 <div class="row"><button type="button" class="secondary" id="cancelar">Cancelar</button><button type="submit">Publicar necessidade</button></div></form>`;
+}
+
+const STATUS_DOACAO = { PENDENTE: 'Aguardando confirmação', CONFIRMADA: 'Confirmada' };
+
+function dataBrasileira(iso) {
+    return iso ? iso.split('-').reverse().join('/') : '—';
+}
+
+export function htmlDoacao(n) {
+    const unidade = esc(rotuloUnidade(n.unidade));
+    return `<h2>Quero doar</h2><p>${esc(n.item)} · ${esc(n.instituicao.nome)}</p><p class="muted">Ainda faltam ${n.quantidadeRestante} ${unidade}.</p><form id="formDoacao" novalidate>
+<div class="field"><label for="quantidade">Quantidade a doar (${unidade})</label><input id="quantidade" name="quantidade" type="number" min="1" step="1" required><small class="erro-campo" data-erro-para="quantidade" role="alert"></small></div>
+<div class="notice">A entrega ocorre diretamente na instituição. A quantidade só é contabilizada depois que a instituição confirmar o recebimento.</div>
+<div class="notice" id="erroGeral" role="alert" hidden></div>
+<div class="row"><button type="button" class="secondary" id="cancelar">Cancelar</button><button type="submit">Registrar doação</button></div></form>`;
+}
+
+function linhaDeDoacao(d, unidade, podeConfirmar) {
+    const acao = d.status === 'PENDENTE' && podeConfirmar
+        ? `<button data-confirmar="${d.codigo}">Confirmar recebimento</button>`
+        : '';
+    return `<tr><td>${esc(d.doador || '—')}</td><td>${d.quantidadeDoada} ${esc(unidade)}</td><td>${dataBrasileira(d.dataDoacao)}</td><td><span class="badge">${esc(STATUS_DOACAO[d.status] || d.status)}</span></td><td>${acao}</td></tr>`;
+}
+
+export function htmlRecebimentos(n, doacoes, podeConfirmar) {
+    const unidade = rotuloUnidade(n.unidade);
+    const linhas = doacoes.length
+        ? doacoes.map(d => linhaDeDoacao(d, unidade, podeConfirmar)).join('')
+        : '<tr><td colspan="5">Nenhuma doação registrada ainda.</td></tr>';
+    const orientacao = podeConfirmar
+        ? 'Registre apenas os itens efetivamente recebidos.'
+        : 'Esta necessidade não aceita mais confirmações; o histórico foi preservado.';
+    return `<h2>Registrar recebimento</h2><p>${esc(n.item)} · ${n.quantidadeAtendida} de ${n.quantidadeNecessaria} ${esc(unidade)} recebidos</p><p class="muted">${orientacao}</p><div class="table-wrap"><table><thead><tr><th>Doador</th><th>Quantidade</th><th>Data</th><th>Status</th><th>Ação</th></tr></thead><tbody>${linhas}</tbody></table></div><div class="row" style="margin-top:16px"><button class="secondary" id="fechar">Fechar</button></div>`;
 }

@@ -157,10 +157,18 @@ class NecessidadeControllerTest {
                 .andExpect(jsonPath("$[?(@.codigo==" + parcial + ")].status").value("PARCIALMENTE_ATENDIDA"));
     }
 
-    private void receber(long codigo, int quantidade) {
-        Necessidade necessidade = necessidadeRepository.findById(codigo).orElseThrow();
-        necessidade.registrarRecebimento(quantidade);
-        necessidadeRepository.save(necessidade);
+    private void receber(long codigo, int quantidade) throws Exception {
+        Conta doador = contas.doador("Doador");
+        String resposta = mockMvc.perform(post("/api/necessidades/" + codigo + "/doacoes")
+                        .header("Authorization", doador.bearer())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"quantidade\":" + quantidade + "}"))
+                .andExpect(status().isCreated())
+                .andReturn().getResponse().getContentAsString();
+        long codigoDoacao = json.readTree(resposta).get("codigo").asLong();
+        mockMvc.perform(post("/api/necessidades/" + codigo + "/doacoes/" + codigoDoacao + "/confirmar")
+                        .header("Authorization", instituicao.bearer()))
+                .andExpect(status().isOk());
     }
 
     @Test

@@ -46,7 +46,8 @@ public class NecessidadeService {
 
     @Transactional
     public Necessidade encerrar(Long codigo, Long codigoInstituicao) {
-        Necessidade necessidade = buscarOuFalhar(codigo);
+        Necessidade necessidade = necessidadeRepository.buscarParaAtualizar(codigo)
+                .orElseThrow(() -> new RecursoNaoEncontradoException("Necessidade não encontrada: " + codigo));
         if (!necessidade.pertenceA(codigoInstituicao)) {
             throw new AcessoNegadoException("Esta necessidade pertence a outra instituição.");
         }

@@ -32,3 +32,15 @@ export function encerrar(codigo) {
 export function minhasNecessidades() {
     return api('/api/instituicoes/me/necessidades');
 }
+
+export function registrarDoacao(codigoNecessidade, quantidade) {
+    return api('/api/necessidades/' + codigoNecessidade + '/doacoes', { method: 'POST', body: { quantidade } });
+}
+
+export function listarDoacoes(codigoNecessidade) {
+    return api('/api/necessidades/' + codigoNecessidade + '/doacoes');
+}
+
+export function confirmarRecebimento(codigoNecessidade, codigoDoacao) {
+    return api('/api/necessidades/' + codigoNecessidade + '/doacoes/' + codigoDoacao + '/confirmar', { method: 'POST' });
+}

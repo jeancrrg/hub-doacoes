@@ -79,11 +79,16 @@ public class SecurityConfig {
                         .requestMatchers("/", "/index.html", "/css/**", "/js/**", "/favicon.ico").permitAll()
                         .requestMatchers(HttpMethod.POST, "/api/auth/login", "/api/doadores", "/api/instituicoes").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/necessidades", "/api/necessidades/*").permitAll()
-
                         .requestMatchers("/api/campanhas/**").denyAll()
                         .requestMatchers(HttpMethod.POST, "/api/necessidades", "/api/necessidades/*/encerrar")
                         .hasRole(Perfil.INSTITUICAO.name())
                         .requestMatchers("/api/instituicoes/me/**").hasRole(Perfil.INSTITUICAO.name())
+                        .requestMatchers(HttpMethod.POST, "/api/necessidades/*/doacoes")
+                        .hasRole(Perfil.DOADOR.name())
+                        .requestMatchers(HttpMethod.POST, "/api/necessidades/*/doacoes/*/confirmar")
+                        .hasRole(Perfil.INSTITUICAO.name())
+                        .requestMatchers(HttpMethod.GET, "/api/necessidades/*/doacoes")
+                        .hasRole(Perfil.INSTITUICAO.name())
                         .anyRequest().authenticated())
                 .oauth2ResourceServer(o -> o
                         .jwt(j -> j.jwtAuthenticationConverter(conversor))
