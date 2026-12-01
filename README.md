@@ -37,6 +37,8 @@ Na primeira execução a aplicação já carrega dados de demonstração (migra�
 | Associação Abraço Local (Martins) | `abraco.local@hubdoacoes.com` |
 | Casa Novos Laços (Planalto) | `novos.lacos@hubdoacoes.com` |
 
+Há também 3 doadores de demonstração, com a mesma senha: `mariana.souza@hubdoacoes.com`, `bom.preco@hubdoacoes.com` e `grupo.solidario@hubdoacoes.com`. As quantidades já recebidas (arroz 45, cobertores 32, sabonetes 70) têm doações confirmadas no histórico, e as necessidades "Feijão" (Instituto Caminhos) e "Pasta de dente" (Casa Novos Laços) têm uma doação pendente cada, para testar "Confirmar recebimento".
+
 Para usar: cadastre uma instituição e um doador em "Cadastrar-se", entre com cada um e percorra o fluxo (publicar necessidade, doar, confirmar recebimento).
 
 ## Arquitetura
