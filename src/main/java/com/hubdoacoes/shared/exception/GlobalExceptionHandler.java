@@ -13,6 +13,7 @@ import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 import org.springframework.web.ErrorResponse;
 
 import java.util.List;
@@ -51,6 +52,12 @@ public class GlobalExceptionHandler {
                     List.of(new Erro(campo, "valor inválido")));
         }
         return resposta(HttpStatus.BAD_REQUEST, "Requisição inválida. Verifique o formato dos dados enviados.", List.of());
+    }
+
+    @ExceptionHandler(MethodArgumentTypeMismatchException.class)
+    public ResponseEntity<ApiErrorResponse> handleParametroInvalido(MethodArgumentTypeMismatchException ex) {
+        return resposta(HttpStatus.BAD_REQUEST, "Parâmetro inválido. Corrija o valor informado.",
+                List.of(new Erro(ex.getName(), "valor inválido")));
     }
 
     @ExceptionHandler(CredenciaisInvalidasException.class)

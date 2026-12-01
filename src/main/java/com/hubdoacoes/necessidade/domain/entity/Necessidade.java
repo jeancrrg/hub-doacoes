@@ -19,13 +19,21 @@ public class Necessidade {
     private Long codigo;
 
     @Column(nullable = false)
-    private String descricao;
+    private String item;
 
     @Column(nullable = false)
-    private String categoria;
+    private String descricao;
+
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false)
+    private Categoria categoria;
 
     @Column(nullable = false)
     private int quantidadeNecessaria;
+
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false)
+    private UnidadeMedida unidade;
 
     @Column(nullable = false)
     private int quantidadeAtendida;
@@ -40,31 +48,31 @@ public class Necessidade {
     protected Necessidade() {
     }
 
-    public Necessidade(String descricao, String categoria, int quantidadeNecessaria, Long codigoInstituicao) {
+    public Necessidade(String item, String descricao, Categoria categoria, int quantidadeNecessaria,
+                       UnidadeMedida unidade, Long codigoInstituicao) {
+        if (quantidadeNecessaria <= 0) {
+            throw new IllegalArgumentException("A quantidade necessária deve ser maior que zero");
+        }
+        this.item = item;
         this.descricao = descricao;
         this.categoria = categoria;
         this.quantidadeNecessaria = quantidadeNecessaria;
+        this.unidade = unidade;
         this.quantidadeAtendida = 0;
         this.status = StatusNecessidade.ABERTA;
         this.codigoInstituicao = codigoInstituicao;
     }
 
-    public void editar(String descricao, String categoria, int quantidadeNecessaria) {
-        if (status != StatusNecessidade.ABERTA && status != StatusNecessidade.PARCIALMENTE_ATENDIDA) {
-            throw new RegraDeNegocioException("Somente necessidades Aberta ou Parcialmente Atendida podem ser editadas");
-        }
-        if (quantidadeNecessaria < quantidadeAtendida) {
-            throw new IllegalArgumentException(
-                    "A quantidade necessária não pode ser reduzida para um valor menor que a quantidade já atendida");
-        }
-        this.descricao = descricao;
-        this.categoria = categoria;
-        this.quantidadeNecessaria = quantidadeNecessaria;
-        reavaliarStatus();
+    public boolean estaDisponivel() {
+        return status == StatusNecessidade.ABERTA || status == StatusNecessidade.PARCIALMENTE_ATENDIDA;
+    }
+
+    public boolean pertenceA(Long codigoDaInstituicao) {
+        return codigoInstituicao.equals(codigoDaInstituicao);
     }
 
     public void encerrar() {
-        if (status != StatusNecessidade.ABERTA && status != StatusNecessidade.PARCIALMENTE_ATENDIDA) {
+        if (!estaDisponivel()) {
             throw new RegraDeNegocioException("Somente necessidades Aberta ou Parcialmente Atendida podem ser encerradas");
         }
         this.status = StatusNecessidade.ENCERRADA;
@@ -74,7 +82,7 @@ public class Necessidade {
         if (quantidadeRecebida <= 0) {
             throw new IllegalArgumentException("A quantidade recebida deve ser maior que zero");
         }
-        if (status != StatusNecessidade.ABERTA && status != StatusNecessidade.PARCIALMENTE_ATENDIDA) {
+        if (!estaDisponivel()) {
             throw new RegraDeNegocioException("Somente necessidades Aberta ou Parcialmente Atendida podem receber doações");
         }
         this.quantidadeAtendida = Math.min(quantidadeNecessaria, quantidadeAtendida + quantidadeRecebida);
@@ -99,16 +107,24 @@ public class Necessidade {
         return codigo;
     }
 
+    public String getItem() {
+        return item;
+    }
+
     public String getDescricao() {
         return descricao;
     }
 
-    public String getCategoria() {
+    public Categoria getCategoria() {
         return categoria;
     }
 
     public int getQuantidadeNecessaria() {
         return quantidadeNecessaria;
+    }
+
+    public UnidadeMedida getUnidade() {
+        return unidade;
     }
 
     public int getQuantidadeAtendida() {

@@ -1,18 +1,22 @@
 package com.hubdoacoes.necessidade.controller;
 
 import com.hubdoacoes.necessidade.domain.dto.request.CadastrarNecessidadeRequest;
-import com.hubdoacoes.necessidade.domain.dto.request.EditarNecessidadeRequest;
-import com.hubdoacoes.necessidade.domain.dto.request.EncerrarNecessidadeRequest;
-import com.hubdoacoes.necessidade.domain.dto.response.NecessidadeResponse;
-import com.hubdoacoes.necessidade.domain.mapper.NecessidadeMapper;
+import com.hubdoacoes.necessidade.domain.dto.response.MinhasNecessidadesResponse;
+import com.hubdoacoes.necessidade.domain.dto.response.NecessidadeDetalheResponse;
+import com.hubdoacoes.necessidade.domain.dto.response.NecessidadeInstituicaoResponse;
+import com.hubdoacoes.necessidade.domain.dto.response.NecessidadePublicaResponse;
+import com.hubdoacoes.necessidade.domain.entity.Categoria;
 import com.hubdoacoes.necessidade.domain.entity.Necessidade;
+import com.hubdoacoes.necessidade.domain.mapper.NecessidadeMapper;
 import com.hubdoacoes.necessidade.service.NecessidadeService;
+import com.hubdoacoes.shared.security.UsuarioAutenticado;
 import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
@@ -22,7 +26,7 @@ import java.net.URI;
 import java.util.List;
 
 @RestController
-@RequestMapping("/api/necessidades")
+@RequestMapping("/api")
 public class NecessidadeController {
 
     private final NecessidadeService necessidadeService;
@@ -33,34 +37,37 @@ public class NecessidadeController {
         this.necessidadeMapper = necessidadeMapper;
     }
 
-    @PostMapping
-    public ResponseEntity<NecessidadeResponse> cadastrar(@Valid @RequestBody CadastrarNecessidadeRequest request) {
-        Necessidade necessidade = necessidadeService.cadastrar(request);
-        return ResponseEntity.created(URI.create("/api/necessidades/" + necessidade.getCodigo()))
-                .body(necessidadeMapper.toResponse(necessidade));
-    }
-
-    @GetMapping
-    public List<NecessidadeResponse> listarDisponiveis(
-            @RequestParam(required = false) String categoria,
-            @RequestParam(required = false) String busca) {
-        return necessidadeService.listarDisponiveis(categoria, busca).stream()
-                .map(necessidadeMapper::toResponse)
+    @GetMapping("/necessidades")
+    public List<NecessidadePublicaResponse> listarDisponiveis(
+            @RequestParam(required = false) String busca,
+            @RequestParam(required = false) Categoria categoria) {
+        return necessidadeService.listarDisponiveis(busca, categoria).stream()
+                .map(necessidadeMapper::toPublicaResponse)
                 .toList();
     }
 
-    @GetMapping("/{codigo}")
-    public NecessidadeResponse buscar(@PathVariable Long codigo) {
-        return necessidadeMapper.toResponse(necessidadeService.buscarOuFalhar(codigo));
+    @GetMapping("/necessidades/{codigo}")
+    public NecessidadeDetalheResponse detalhar(@PathVariable Long codigo) {
+        return necessidadeMapper.toDetalheResponse(necessidadeService.detalharDisponivel(codigo));
     }
 
-    @PutMapping("/{codigo}")
-    public NecessidadeResponse editar(@PathVariable Long codigo, @Valid @RequestBody EditarNecessidadeRequest request) {
-        return necessidadeMapper.toResponse(necessidadeService.editar(codigo, request));
+    @PostMapping("/necessidades")
+    public ResponseEntity<NecessidadeInstituicaoResponse> cadastrar(
+            @Valid @RequestBody CadastrarNecessidadeRequest request, @AuthenticationPrincipal Jwt jwt) {
+        Necessidade necessidade = necessidadeService.cadastrar(request, UsuarioAutenticado.de(jwt).codigo());
+        return ResponseEntity.created(URI.create("/api/necessidades/" + necessidade.getCodigo()))
+                .body(necessidadeMapper.toInstituicaoResponse(necessidade));
     }
 
-    @PostMapping("/{codigo}/encerrar")
-    public NecessidadeResponse encerrar(@PathVariable Long codigo, @Valid @RequestBody EncerrarNecessidadeRequest request) {
-        return necessidadeMapper.toResponse(necessidadeService.encerrar(codigo, request.codigoInstituicao()));
+    @PostMapping("/necessidades/{codigo}/encerrar")
+    public NecessidadeInstituicaoResponse encerrar(@PathVariable Long codigo, @AuthenticationPrincipal Jwt jwt) {
+        Necessidade necessidade = necessidadeService.encerrar(codigo, UsuarioAutenticado.de(jwt).codigo());
+        return necessidadeMapper.toInstituicaoResponse(necessidade);
+    }
+
+    @GetMapping("/instituicoes/me/necessidades")
+    public MinhasNecessidadesResponse minhas(@AuthenticationPrincipal Jwt jwt) {
+        return necessidadeMapper.toMinhasResponse(
+                necessidadeService.listarDaInstituicao(UsuarioAutenticado.de(jwt).codigo()));
     }
 }

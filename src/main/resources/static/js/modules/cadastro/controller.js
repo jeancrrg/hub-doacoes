@@ -1,8 +1,8 @@
 import { ApiError } from '../../shared/api.js';
 import { go, registrarTela, toast } from '../../shared/roteador.js';
 import { cadastrarDoador, cadastrarInstituicao, entrar } from './model.js';
-import { alternarPerfil, exibirErros, limparErros, renderizarCadastro, renderizarLogin, validarObrigatorios, valores }
-    from './view.js';
+import { exibirErros, limparErros, validarObrigatorios, valores } from '../../shared/formulario.js';
+import { alternarPerfil, renderizarCadastro, renderizarLogin } from './view.js';
 
 function ligarLinks(app) {
     app.querySelectorAll('[data-ir]').forEach(b => b.addEventListener('click', () => go(b.dataset.ir)));

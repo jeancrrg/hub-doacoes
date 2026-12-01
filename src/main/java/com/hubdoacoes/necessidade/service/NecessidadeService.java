@@ -1,85 +1,98 @@
 package com.hubdoacoes.necessidade.service;
 
 import com.hubdoacoes.cadastro.CadastroConsulta;
+import com.hubdoacoes.cadastro.CadastroConsulta.InstituicaoPublica;
 import com.hubdoacoes.necessidade.domain.dto.request.CadastrarNecessidadeRequest;
-import com.hubdoacoes.necessidade.domain.dto.request.EditarNecessidadeRequest;
+import com.hubdoacoes.necessidade.domain.entity.Categoria;
 import com.hubdoacoes.necessidade.domain.entity.Necessidade;
 import com.hubdoacoes.necessidade.domain.entity.StatusNecessidade;
-import com.hubdoacoes.necessidade.repository.NecessidadeRepository;
-import com.hubdoacoes.shared.exception.AcessoNegadoException;
 import com.hubdoacoes.necessidade.domain.mapper.NecessidadeMapper;
+import com.hubdoacoes.necessidade.repository.NecessidadeRepository;
+import com.hubdoacoes.shared.busca.PadraoLike;
+import com.hubdoacoes.shared.exception.AcessoNegadoException;
+import com.hubdoacoes.shared.exception.RecursoNaoEncontradoException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.HashSet;
 import java.util.List;
-import com.hubdoacoes.shared.exception.RecursoNaoEncontradoException;
+import java.util.Map;
+import java.util.Set;
+import java.util.stream.Collectors;
 
 @Service
 public class NecessidadeService {
 
     private static final List<StatusNecessidade> STATUS_DISPONIVEIS =
             List.of(StatusNecessidade.ABERTA, StatusNecessidade.PARCIALMENTE_ATENDIDA);
+    private static final Set<Long> NENHUMA_INSTITUICAO = Set.of(-1L);
 
     private final NecessidadeRepository necessidadeRepository;
     private final CadastroConsulta cadastroConsulta;
     private final NecessidadeMapper necessidadeMapper;
 
     public NecessidadeService(NecessidadeRepository necessidadeRepository,
-                               CadastroConsulta cadastroConsulta,
-                               NecessidadeMapper necessidadeMapper) {
+                              CadastroConsulta cadastroConsulta,
+                              NecessidadeMapper necessidadeMapper) {
         this.necessidadeRepository = necessidadeRepository;
         this.cadastroConsulta = cadastroConsulta;
         this.necessidadeMapper = necessidadeMapper;
     }
 
     @Transactional
-    public Necessidade cadastrar(CadastrarNecessidadeRequest request) {
-        if (!cadastroConsulta.existeInstituicao(request.codigoInstituicao())) {
-            throw new RecursoNaoEncontradoException("Instituição não encontrada: " + request.codigoInstituicao());
-        }
-        return necessidadeRepository.save(necessidadeMapper.toEntity(request));
-    }
-
-    @Transactional
-    public Necessidade editar(Long codigo, EditarNecessidadeRequest request) {
-        Necessidade necessidade = buscarOuFalhar(codigo);
-        validarPropriedade(necessidade, request.codigoInstituicao());
-        necessidade.editar(request.descricao(), request.categoria(), request.quantidadeNecessaria());
-        return necessidade;
+    public Necessidade cadastrar(CadastrarNecessidadeRequest request, Long codigoInstituicao) {
+        return necessidadeRepository.save(necessidadeMapper.toEntity(request, codigoInstituicao));
     }
 
     @Transactional
     public Necessidade encerrar(Long codigo, Long codigoInstituicao) {
         Necessidade necessidade = buscarOuFalhar(codigo);
-        validarPropriedade(necessidade, codigoInstituicao);
+        if (!necessidade.pertenceA(codigoInstituicao)) {
+            throw new AcessoNegadoException("Esta necessidade pertence a outra instituição.");
+        }
         necessidade.encerrar();
         return necessidade;
     }
 
-    public List<Necessidade> listarDisponiveis(String categoria, String busca) {
-        List<Necessidade> disponiveis = necessidadeRepository.findByStatusIn(STATUS_DISPONIVEIS);
-
-        return disponiveis.stream()
-                .filter(n -> categoria == null || categoria.isBlank() || n.getCategoria().equalsIgnoreCase(categoria))
-                .filter(n -> busca == null || busca.isBlank()
-                        || n.getDescricao().toLowerCase().contains(busca.toLowerCase())
-                        || n.getCategoria().toLowerCase().contains(busca.toLowerCase()))
-                .toList();
+    @Transactional(readOnly = true)
+    public List<NecessidadeComInstituicao> listarDisponiveis(String busca, Categoria categoria) {
+        String padrao = PadraoLike.contendo(busca);
+        Set<Long> instituicoes = new HashSet<>(cadastroConsulta.codigosInstituicoesPorNomeOuBairro(busca));
+        if (instituicoes.isEmpty()) {
+            instituicoes = NENHUMA_INSTITUICAO;
+        }
+        List<Necessidade> necessidades =
+                necessidadeRepository.buscarDisponiveis(STATUS_DISPONIVEIS, categoria, padrao, instituicoes);
+        return comInstituicao(necessidades);
     }
 
-    public List<Necessidade> listarPorInstituicao(Long codigoInstituicao) {
-        return necessidadeRepository.findByCodigoInstituicao(codigoInstituicao);
+    @Transactional(readOnly = true)
+    public NecessidadeComInstituicao detalharDisponivel(Long codigo) {
+        Necessidade necessidade = buscarOuFalhar(codigo);
+        if (!necessidade.estaDisponivel()) {
+            throw new RecursoNaoEncontradoException("Necessidade não encontrada: " + codigo);
+        }
+        return comInstituicao(List.of(necessidade)).get(0);
     }
 
-    public Necessidade buscarOuFalhar(Long codigo) {
+    @Transactional(readOnly = true)
+    public MinhasNecessidades listarDaInstituicao(Long codigoInstituicao) {
+        List<Necessidade> necessidades = necessidadeRepository.findByCodigoInstituicaoOrderByCodigoDesc(codigoInstituicao);
+        long abertas = necessidades.stream().filter(Necessidade::estaDisponivel).count();
+        long atendidas = necessidades.stream().filter(n -> n.getStatus() == StatusNecessidade.ATENDIDA).count();
+        return new MinhasNecessidades(necessidades, abertas, atendidas);
+    }
+
+    private Necessidade buscarOuFalhar(Long codigo) {
         return necessidadeRepository.findById(codigo)
                 .orElseThrow(() -> new RecursoNaoEncontradoException("Necessidade não encontrada: " + codigo));
     }
 
-    private void validarPropriedade(Necessidade necessidade, Long codigoInstituicao) {
-        if (!necessidade.getCodigoInstituicao().equals(codigoInstituicao)) {
-            throw new AcessoNegadoException(
-                    "Necessidade " + necessidade.getCodigo() + " não pertence à instituição informada");
-        }
+    private List<NecessidadeComInstituicao> comInstituicao(List<Necessidade> necessidades) {
+        Set<Long> codigos = necessidades.stream().map(Necessidade::getCodigoInstituicao).collect(Collectors.toSet());
+        Map<Long, InstituicaoPublica> instituicoes = cadastroConsulta.instituicoesPublicas(codigos);
+        return necessidades.stream()
+                .map(n -> new NecessidadeComInstituicao(n, instituicoes.get(n.getCodigoInstituicao())))
+                .toList();
     }
 }

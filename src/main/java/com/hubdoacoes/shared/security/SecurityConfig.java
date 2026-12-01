@@ -81,6 +81,9 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.GET, "/api/necessidades", "/api/necessidades/*").permitAll()
 
                         .requestMatchers("/api/campanhas/**").denyAll()
+                        .requestMatchers(HttpMethod.POST, "/api/necessidades", "/api/necessidades/*/encerrar")
+                        .hasRole(Perfil.INSTITUICAO.name())
+                        .requestMatchers("/api/instituicoes/me/**").hasRole(Perfil.INSTITUICAO.name())
                         .anyRequest().authenticated())
                 .oauth2ResourceServer(o -> o
                         .jwt(j -> j.jwtAuthenticationConverter(conversor))

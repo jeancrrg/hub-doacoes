@@ -1,15 +1,19 @@
 package com.hubdoacoes.necessidade.domain.dto.response;
 
+import com.hubdoacoes.necessidade.domain.entity.Categoria;
 import com.hubdoacoes.necessidade.domain.entity.StatusNecessidade;
+import com.hubdoacoes.necessidade.domain.entity.UnidadeMedida;
 
-public record NecessidadeResponse(
+public record NecessidadePublicaResponse(
         Long codigo,
+        String item,
         String descricao,
-        String categoria,
+        Categoria categoria,
+        UnidadeMedida unidade,
         int quantidadeNecessaria,
         int quantidadeAtendida,
         int quantidadeRestante,
         StatusNecessidade status,
-        Long codigoInstituicao
+        InstituicaoResumoResponse instituicao
 ) {
 }

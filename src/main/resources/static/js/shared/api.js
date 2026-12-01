@@ -16,6 +16,7 @@ export class ApiError extends Error {
     constructor(status, mensagem, erros) {
         super(mensagem);
         this.status = status;
+        this.mensagem = mensagem;
         this.erros = erros || [];
         this.porCampo = Object.fromEntries(this.erros.map(e => [e.campo, e.mensagem]));
     }
