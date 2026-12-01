@@ -143,7 +143,7 @@ async function abrirRecebimentos(codigo) {
         return;
     }
     const podeConfirmar = necessidade.status === 'ABERTA' || necessidade.status === 'PARCIALMENTE_ATENDIDA';
-    abrirDialogo(htmlRecebimentos(necessidade, doacoes, podeConfirmar));
+    abrirDialogo(htmlRecebimentos(necessidade, doacoes, podeConfirmar), '720px');
     document.getElementById('fechar').addEventListener('click', fecharDialogo);
     document.querySelector('#modal tbody').addEventListener('click', e => {
         const botao = e.target.closest('[data-confirmar]');

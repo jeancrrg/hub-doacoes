@@ -87,7 +87,7 @@ export function htmlNovaNecessidade() {
 <div class="row"><button type="button" class="secondary" id="cancelar">Cancelar</button><button type="submit">Publicar necessidade</button></div></form>`;
 }
 
-const STATUS_DOACAO = { PENDENTE: 'Aguardando confirmação', CONFIRMADA: 'Confirmada' };
+const STATUS_DOACAO = { PENDENTE: 'Pendente', CONFIRMADA: 'Confirmada' };
 
 function dataBrasileira(iso) {
     return iso ? iso.split('-').reverse().join('/') : '—';
@@ -104,7 +104,7 @@ export function htmlDoacao(n) {
 
 function linhaDeDoacao(d, unidade, podeConfirmar) {
     const acao = d.status === 'PENDENTE' && podeConfirmar
-        ? `<button data-confirmar="${d.codigo}">Confirmar recebimento</button>`
+        ? `<button style="white-space:nowrap" data-confirmar="${d.codigo}" aria-label="Confirmar recebimento de ${d.quantidadeDoada} ${esc(unidade)}">Confirmar</button>`
         : '';
     return `<tr><td>${esc(d.doador || '—')}</td><td>${d.quantidadeDoada} ${esc(unidade)}</td><td>${dataBrasileira(d.dataDoacao)}</td><td><span class="badge">${esc(STATUS_DOACAO[d.status] || d.status)}</span></td><td>${acao}</td></tr>`;
 }
