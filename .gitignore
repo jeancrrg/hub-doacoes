@@ -1,0 +1,69 @@
+# ---- Build / Maven ----
+target/
+.mvn/wrapper/maven-wrapper.jar
+!.mvn/wrapper/maven-wrapper.properties
+dependency-reduced-pom.xml
+pom.xml.tag
+pom.xml.releaseBackup
+pom.xml.versionsBackup
+release.properties
+
+# ---- Segredos e configuração local (nunca versionar) ----
+.env
+.env.*
+*.env
+!.env.example
+application-local.yml
+application-local.properties
+application-secret*.yml
+*.pem
+*.key
+*.p12
+*.jks
+secrets/
+
+# ---- Banco de dados local (H2 em arquivo) ----
+data/
+*.mv.db
+*.trace.db
+*.lock.db
+
+# ---- Documentação do projeto (não vai para o GitHub) ----
+docs/
+
+# ---- Logs e temporários ----
+logs/
+*.log
+*.tmp
+*.bak
+*.swp
+*~
+
+# ---- IDEs ----
+.idea/
+*.iml
+*.ipr
+*.iws
+out/
+.vscode/
+.classpath
+.project
+.settings/
+.factorypath
+.apt_generated/
+.springBeans
+.sts4-cache/
+nbproject/
+nbbuild/
+nbdist/
+
+# ---- Sistema operacional ----
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# ---- Node (caso o front ganhe ferramentas) ----
+node_modules/
+
+# ---- Claude Code (configuração local) ----
+.claude/
