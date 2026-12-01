@@ -1,11 +1,13 @@
 spring:
   application:
     name: hub-doacoes
+  profiles:
+    default: demo
   datasource:
-    url: jdbc:h2:file:./data/hubdoacoes
+    url: ${DB_URL:jdbc:h2:file:./data/hubdoacoes}
     driver-class-name: org.h2.Driver
-    username: sa
-    password:
+    username: ${DB_USER:sa}
+    password: ${DB_PASSWORD:}
   jpa:
     hibernate:
       ddl-auto: validate
@@ -13,7 +15,7 @@ spring:
     show-sql: false
   flyway:
     enabled: true
-    locations: classpath:db/migration,classpath:db/seed
+    locations: classpath:db/migration
 
 app:
   security:
@@ -22,4 +24,8 @@ app:
       validade-horas: 8
 
 server:
-  port: 8080
+  port: ${PORT:8080}
+  shutdown: graceful
+  forward-headers-strategy: framework
+  compression:
+    enabled: true

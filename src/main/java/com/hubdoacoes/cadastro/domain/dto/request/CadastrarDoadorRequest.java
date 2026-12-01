@@ -7,10 +7,10 @@ import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 
 public record CadastrarDoadorRequest(
-        @NotBlank String nome,
+        @NotBlank @Size(max = 100) String nome,
         @NotNull TipoDoador tipo,
-        @NotBlank String telefone,
-        @NotBlank @Email String email,
+        @NotBlank @Size(max = 30) String telefone,
+        @NotBlank @Email @Size(max = 254) String email,
         @NotBlank @Size(min = 8, max = 72, message = "deve ter de 8 a 72 caracteres") String senha
 ) {
     public CadastrarDoadorRequest {

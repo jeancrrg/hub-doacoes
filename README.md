@@ -146,6 +146,34 @@ Todos os padrões abaixo existem no código. Os caminhos são relativos a `src/m
 | **Observer** | `shared/roteador.js` (`aoNavegar`) com `shared/menu.js` | O menu se atualiza sozinho a cada navegação, sem acoplamento com as telas |
 | **Module** | Módulos ES nativos em `modules/<modulo>/` e `shared/` | Escopo isolado por arquivo, dependências explícitas por `import` e nenhuma variável global |
 | **Proxy de acesso (gateway de API)** | `shared/api.js` | Centraliza `fetch`, token JWT e conversão de erros em `ApiError` com mapa por campo, em vez de repetir isso em cada tela |
+## Perfis e produção
+
+| Perfil | Como ativar | O que muda |
+|---|---|---|
+| `demo` (padrão quando nenhum perfil é informado) | nada a fazer | Carrega os dados de demonstração (`db/seed`) e usa o segredo JWT de desenvolvimento |
+| `prod` | `SPRING_PROFILES_ACTIVE=prod` | **Não** carrega dados de demonstração e **exige** `JWT_SECRET`: sem a variável a aplicação não sobe |
+| `test` | usado pelos testes | Banco em memória e sem dados de demonstração |
+
+Variáveis de ambiente (todas opcionais, exceto `JWT_SECRET` em `prod`):
+
+| Variável | Padrão | Descrição |
+|---|---|---|
+| `JWT_SECRET` | valor de desenvolvimento | Segredo de assinatura dos tokens (mínimo de 32 caracteres) |
+| `DB_URL` | `jdbc:h2:file:./data/hubdoacoes` | URL JDBC do banco |
+| `DB_USER`, `DB_PASSWORD` | `sa`, vazio | Credenciais do banco |
+| `PORT` | `8080` | Porta HTTP |
+
+Para gerar o pacote e executar em produção:
+
+```
+mvn clean package
+JWT_SECRET=<segredo com 32+ caracteres> SPRING_PROFILES_ACTIVE=prod java -jar target/hub-doacoes-0.1.0.jar
+```
+
+Se o banco já foi usado no perfil `demo`, as contas de demonstração (senha `senha12345`) continuam nele. Em produção use um banco novo (outro `DB_URL`) ou remova esses registros.
+
+Antes de expor na internet: publique atrás de um proxy com HTTPS (a aplicação já respeita `X-Forwarded-*`), configure backup do arquivo do banco e veja a seção "Limitações conhecidas".
+
 ## Fora do MVP
 
 Edição de necessidade, histórico de doações do doador, campanhas, registro direto de recebimento e PostgreSQL com Docker.
@@ -154,3 +182,8 @@ Edição de necessidade, histórico de doações do doador, campanhas, registro 
 
 - A busca não ignora acentos ("monica" não encontra "Mônica").
 - A lista de necessidades não tem paginação.
+- O banco é H2 em arquivo (um único nó, sem alta disponibilidade); para escala ou mais de uma instância, migrar para PostgreSQL.
+- Não há limite de tentativas de login nem recuperação de senha.
+- O token JWT fica no `sessionStorage` do navegador e dura 8 horas; não existe encerramento de sessão no servidor.
+- Não há tela de política de privacidade nem consentimento (LGPD).
+- Não há endpoint de saúde (`/actuator`) nem pipeline de integração contínua.
