@@ -1,10 +1,7 @@
-// Cliente da API REST: envia o token JWT, e converte erros no formato
-// {status, mensagem, erros:[{campo, mensagem}]} em ApiError com mapa de erros por campo (RNF08).
-
 const CHAVE_TOKEN = 'hub-doacoes-token';
 
 export function guardarToken(token) {
-    try { sessionStorage.setItem(CHAVE_TOKEN, token); } catch { /* navegador bloqueou: segue sem persistir */ }
+    try { sessionStorage.setItem(CHAVE_TOKEN, token); } catch {}
 }
 
 export function lerToken() {
@@ -12,7 +9,7 @@ export function lerToken() {
 }
 
 export function limparToken() {
-    try { sessionStorage.removeItem(CHAVE_TOKEN); } catch { /* ignora */ }
+    try { sessionStorage.removeItem(CHAVE_TOKEN); } catch {}
 }
 
 export class ApiError extends Error {
@@ -39,6 +36,6 @@ export async function api(caminho, { method = 'GET', body } = {}) {
         return resposta.status === 204 ? null : resposta.json();
     }
     let corpo = {};
-    try { corpo = await resposta.json(); } catch { /* resposta sem corpo JSON */ }
+    try { corpo = await resposta.json(); } catch {}
     throw new ApiError(resposta.status, corpo.mensagem || 'Não foi possível concluir a operação.', corpo.erros);
 }

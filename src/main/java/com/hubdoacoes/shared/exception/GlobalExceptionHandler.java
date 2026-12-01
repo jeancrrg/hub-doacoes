@@ -1,7 +1,10 @@
 package com.hubdoacoes.shared.exception;
 
+import com.fasterxml.jackson.databind.JsonMappingException.Reference;
+import com.fasterxml.jackson.databind.exc.InvalidFormatException;
 import com.hubdoacoes.shared.exception.ApiErrorResponse.Erro;
 import jakarta.validation.ConstraintViolationException;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
@@ -13,6 +16,8 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.ErrorResponse;
 
 import java.util.List;
+import java.util.Objects;
+import java.util.stream.Collectors;
 
 @RestControllerAdvice
 public class GlobalExceptionHandler {
@@ -37,7 +42,25 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(HttpMessageNotReadableException.class)
     public ResponseEntity<ApiErrorResponse> handleJsonInvalido(HttpMessageNotReadableException ex) {
+        if (ex.getCause() instanceof InvalidFormatException formato && !formato.getPath().isEmpty()) {
+            String campo = formato.getPath().stream()
+                    .map(Reference::getFieldName)
+                    .filter(Objects::nonNull)
+                    .collect(Collectors.joining("."));
+            return resposta(HttpStatus.BAD_REQUEST, "Dados inválidos. Corrija os campos indicados.",
+                    List.of(new Erro(campo, "valor inválido")));
+        }
         return resposta(HttpStatus.BAD_REQUEST, "Requisição inválida. Verifique o formato dos dados enviados.", List.of());
+    }
+
+    @ExceptionHandler(CredenciaisInvalidasException.class)
+    public ResponseEntity<ApiErrorResponse> handleCredenciais(CredenciaisInvalidasException ex) {
+        return resposta(HttpStatus.UNAUTHORIZED, ex.getMessage(), List.of());
+    }
+
+    @ExceptionHandler(DataIntegrityViolationException.class)
+    public ResponseEntity<ApiErrorResponse> handleIntegridade(DataIntegrityViolationException ex) {
+        return resposta(HttpStatus.CONFLICT, "Os dados informados conflitam com um registro existente.", List.of());
     }
 
     @ExceptionHandler(IllegalArgumentException.class)

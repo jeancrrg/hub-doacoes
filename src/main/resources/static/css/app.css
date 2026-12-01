@@ -477,7 +477,6 @@
             }
         }
 
-        /* Identidade visual: azul profundo e coral */
         :root {
             --green: #2459c4;
             --ink: #152b4b;
@@ -791,3 +790,16 @@
                 padding: 8px
             }
         }
+
+.erro-campo {
+    display: block;
+    color: #c75134;
+    font-size: 13px;
+    margin-top: 4px
+}
+
+input[aria-invalid="true"],
+select[aria-invalid="true"],
+textarea[aria-invalid="true"] {
+    border-color: #c75134
+}

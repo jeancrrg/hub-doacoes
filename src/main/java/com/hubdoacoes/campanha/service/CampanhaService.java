@@ -14,7 +14,6 @@ import org.springframework.transaction.annotation.Transactional;
 
 import com.hubdoacoes.shared.exception.RecursoNaoEncontradoException;
 
-/** Módulo congelado no MVP (ver plano): sem evolução; rotas bloqueadas na segurança. */
 @Service
 public class CampanhaService {
 

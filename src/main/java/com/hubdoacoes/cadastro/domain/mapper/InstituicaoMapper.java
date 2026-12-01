@@ -10,11 +10,9 @@ import org.mapstruct.Mapper;
 @Mapper(componentModel = "spring")
 public interface InstituicaoMapper {
 
-    InstituicaoReceptora toEntity(CadastrarInstituicaoRequest request);
+    InstituicaoReceptora toEntity(CadastrarInstituicaoRequest request, String senhaHash);
 
     Endereco toEntity(EnderecoDTO endereco);
-
-    EnderecoDTO toDto(Endereco endereco);
 
     InstituicaoResponse toResponse(InstituicaoReceptora instituicao);
 }

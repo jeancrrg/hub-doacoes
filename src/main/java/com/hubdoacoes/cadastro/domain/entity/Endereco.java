@@ -1,31 +1,33 @@
 package com.hubdoacoes.cadastro.domain.entity;
 
+import jakarta.persistence.Column;
 import jakarta.persistence.Embeddable;
-import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.Size;
 
 @Embeddable
 public class Endereco {
 
-    @NotBlank
+    @Column(nullable = false)
     private String logradouro;
 
-    @NotBlank
+    @Column(nullable = false)
     private String numero;
 
-    @NotBlank
+    @Column(nullable = false)
+    private String bairro;
+
+    @Column(nullable = false)
     private String cidade;
 
-    @NotBlank
-    @Size(min = 2, max = 2)
+    @Column(nullable = false)
     private String siglaEstado;
 
     protected Endereco() {
     }
 
-    public Endereco(String logradouro, String numero, String cidade, String siglaEstado) {
+    public Endereco(String logradouro, String numero, String bairro, String cidade, String siglaEstado) {
         this.logradouro = logradouro;
         this.numero = numero;
+        this.bairro = bairro;
         this.cidade = cidade;
         this.siglaEstado = siglaEstado;
     }
@@ -36,6 +38,10 @@ public class Endereco {
 
     public String getNumero() {
         return numero;
+    }
+
+    public String getBairro() {
+        return bairro;
     }
 
     public String getCidade() {

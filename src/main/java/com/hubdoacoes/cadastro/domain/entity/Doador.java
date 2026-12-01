@@ -27,17 +27,21 @@ public class Doador {
     @Column(nullable = false)
     private String telefone;
 
-    @Column(nullable = false)
+    @Column(nullable = false, unique = true)
     private String email;
+
+    @Column(nullable = false)
+    private String senhaHash;
 
     protected Doador() {
     }
 
-    public Doador(String nome, TipoDoador tipo, String telefone, String email) {
+    public Doador(String nome, TipoDoador tipo, String telefone, String email, String senhaHash) {
         this.nome = nome;
         this.tipo = tipo;
         this.telefone = telefone;
         this.email = email;
+        this.senhaHash = senhaHash;
     }
 
     public Long getCodigo() {
@@ -58,5 +62,9 @@ public class Doador {
 
     public String getEmail() {
         return email;
+    }
+
+    public String getSenhaHash() {
+        return senhaHash;
     }
 }

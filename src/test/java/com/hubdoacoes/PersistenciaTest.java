@@ -13,7 +13,6 @@ import java.nio.file.Path;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-/** RNF09: dados gravados permanecem após reiniciar a aplicação. */
 class PersistenciaTest {
 
     @TempDir
@@ -30,7 +29,7 @@ class PersistenciaTest {
         Long codigo;
         try (ConfigurableApplicationContext primeira = subir()) {
             codigo = primeira.getBean(DoadorRepository.class)
-                    .save(new Doador("Maria", TipoDoador.PESSOA_FISICA, "34999990000", "maria@exemplo.com"))
+                    .save(new Doador("Maria", TipoDoador.PESSOA_FISICA, "34999990000", "maria@exemplo.com", "hash"))
                     .getCodigo();
         }
         try (ConfigurableApplicationContext segunda = subir()) {

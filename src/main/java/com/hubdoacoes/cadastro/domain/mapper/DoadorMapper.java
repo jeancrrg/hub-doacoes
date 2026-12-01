@@ -8,7 +8,7 @@ import org.mapstruct.Mapper;
 @Mapper(componentModel = "spring")
 public interface DoadorMapper {
 
-    Doador toEntity(CadastrarDoadorRequest request);
+    Doador toEntity(CadastrarDoadorRequest request, String senhaHash);
 
     DoadorResponse toResponse(Doador doador);
 }

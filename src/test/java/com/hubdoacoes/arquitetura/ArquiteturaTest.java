@@ -47,7 +47,6 @@ class ArquiteturaTest {
                 .check(classes);
     }
 
-    /** Um módulo só usa de outro a interface pública da raiz (CadastroConsulta / NecessidadeConsulta). */
     @Test
     void necessidadeSoUsaInterfacePublicaDeCadastro() {
         noClasses().that().resideInAPackage("com.hubdoacoes.necessidade..")
@@ -65,6 +64,14 @@ class ArquiteturaTest {
                         "com.hubdoacoes.cadastro.repository..", "com.hubdoacoes.cadastro.service..",
                         "com.hubdoacoes.necessidade.controller..", "com.hubdoacoes.necessidade.domain..",
                         "com.hubdoacoes.necessidade.repository..", "com.hubdoacoes.necessidade.service..")
+                .check(classes);
+    }
+
+    @Test
+    void sharedNaoDependeDeModulos() {
+        noClasses().that().resideInAPackage("com.hubdoacoes.shared..")
+                .should().dependOnClassesThat().resideInAnyPackage(
+                        "com.hubdoacoes.cadastro..", "com.hubdoacoes.necessidade..", "com.hubdoacoes.campanha..")
                 .check(classes);
     }
 }

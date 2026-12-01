@@ -2,7 +2,6 @@ spring:
   application:
     name: hub-doacoes
   datasource:
-    # H2 em arquivo: os dados permanecem após reiniciar a aplicação (RNF09)
     url: jdbc:h2:file:./data/hubdoacoes
     driver-class-name: org.h2.Driver
     username: sa
@@ -14,6 +13,12 @@ spring:
     show-sql: false
   flyway:
     enabled: true
+
+app:
+  security:
+    jwt:
+      secret: ${JWT_SECRET:desenvolvimento-local-trocar-em-producao-0123456789}
+      validade-horas: 8
 
 server:
   port: 8080

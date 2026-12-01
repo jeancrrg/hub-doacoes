@@ -22,26 +22,33 @@ public class InstituicaoReceptora {
     @Column(nullable = false)
     private String telefone;
 
+    @Column(nullable = false, unique = true)
+    private String email;
+
+    @Column(nullable = false)
+    private String senhaHash;
+
     @Embedded
     private Endereco endereco;
 
-    // RN02: toda instituição deve possuir um responsável vinculado.
-    @Column(nullable = false)
-    private String nomeResponsavel;
+    @Column(nullable = false, length = 500)
+    private String orientacoesRecebimento;
 
     @Column(nullable = false)
-    private String contatoResponsavel;
+    private String horariosRecebimento;
 
     protected InstituicaoReceptora() {
     }
 
-    public InstituicaoReceptora(String nome, String telefone, Endereco endereco,
-                                 String nomeResponsavel, String contatoResponsavel) {
+    public InstituicaoReceptora(String nome, String telefone, String email, String senhaHash, Endereco endereco,
+                                String orientacoesRecebimento, String horariosRecebimento) {
         this.nome = nome;
         this.telefone = telefone;
+        this.email = email;
+        this.senhaHash = senhaHash;
         this.endereco = endereco;
-        this.nomeResponsavel = nomeResponsavel;
-        this.contatoResponsavel = contatoResponsavel;
+        this.orientacoesRecebimento = orientacoesRecebimento;
+        this.horariosRecebimento = horariosRecebimento;
     }
 
     public Long getCodigo() {
@@ -56,15 +63,23 @@ public class InstituicaoReceptora {
         return telefone;
     }
 
+    public String getEmail() {
+        return email;
+    }
+
+    public String getSenhaHash() {
+        return senhaHash;
+    }
+
     public Endereco getEndereco() {
         return endereco;
     }
 
-    public String getNomeResponsavel() {
-        return nomeResponsavel;
+    public String getOrientacoesRecebimento() {
+        return orientacoesRecebimento;
     }
 
-    public String getContatoResponsavel() {
-        return contatoResponsavel;
+    public String getHorariosRecebimento() {
+        return horariosRecebimento;
     }
 }

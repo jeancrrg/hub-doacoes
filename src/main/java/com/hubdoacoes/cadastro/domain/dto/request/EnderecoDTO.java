@@ -6,7 +6,8 @@ import jakarta.validation.constraints.Size;
 public record EnderecoDTO(
         @NotBlank String logradouro,
         @NotBlank String numero,
+        @NotBlank String bairro,
         @NotBlank String cidade,
-        @NotBlank @Size(min = 2, max = 2) String siglaEstado
+        @NotBlank @Size(min = 2, max = 2, message = "deve ter 2 letras (ex.: MG)") String siglaEstado
 ) {
 }

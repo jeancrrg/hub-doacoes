@@ -2,7 +2,6 @@ package com.hubdoacoes.shared.exception;
 
 import java.util.List;
 
-/** Contrato de erro da API: {status, mensagem, erros:[{campo, mensagem}]}. */
 public record ApiErrorResponse(int status, String mensagem, List<Erro> erros) {
 
     public record Erro(String campo, String mensagem) {
