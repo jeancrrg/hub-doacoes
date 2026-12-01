@@ -1,0 +1,53 @@
+INSERT INTO instituicao_receptora
+    (nome, telefone, email, senha_hash, logradouro, numero, bairro, cidade, sigla_estado,
+     orientacoes_recebimento, horarios_recebimento)
+VALUES
+    ('Instituto Caminhos', '(34) 3211-1001', 'instituto.caminhos@hubdoacoes.com',
+     '$2b$10$xREKFYk9Dq7UVrIoCu0fA.xLIPYeowGuCRazL53QXISPnYQOuSfTa',
+     'Rua das Palmeiras', '120', 'Santa Mônica', 'Uberlândia', 'MG',
+     'Alimentos em embalagem fechada e dentro do prazo de validade. Entregar na portaria.',
+     'Segunda a sexta, das 9h às 17h'),
+    ('Associação Abraço Local', '(34) 3211-1002', 'abraco.local@hubdoacoes.com',
+     '$2b$10$xREKFYk9Dq7UVrIoCu0fA.xLIPYeowGuCRazL53QXISPnYQOuSfTa',
+     'Avenida Brasil', '455', 'Martins', 'Uberlândia', 'MG',
+     'Roupas e cobertores limpos, secos e em bom estado de conservação.',
+     'Segunda a sexta, das 8h às 16h'),
+    ('Casa Novos Laços', '(34) 3211-1003', 'novos.lacos@hubdoacoes.com',
+     '$2b$10$xREKFYk9Dq7UVrIoCu0fA.xLIPYeowGuCRazL53QXISPnYQOuSfTa',
+     'Rua das Acácias', '78', 'Planalto', 'Uberlândia', 'MG',
+     'Produtos de higiene novos, lacrados e dentro da validade.',
+     'Terça a sábado, das 9h às 15h');
+
+INSERT INTO necessidade
+    (item, descricao, categoria, quantidade_necessaria, unidade, quantidade_atendida, status, codigo_instituicao)
+VALUES
+    ('Arroz', 'Arroz tipo 1 para compor cestas de alimentos das famílias acompanhadas pela instituição.',
+     'ALIMENTOS', 120, 'KG', 45, 'PARCIALMENTE_ATENDIDA',
+     (SELECT codigo FROM instituicao_receptora WHERE email = 'instituto.caminhos@hubdoacoes.com')),
+    ('Feijão', 'Feijão carioca para as cestas de alimentos e para a cozinha comunitária.',
+     'ALIMENTOS', 80, 'KG', 0, 'ABERTA',
+     (SELECT codigo FROM instituicao_receptora WHERE email = 'instituto.caminhos@hubdoacoes.com')),
+    ('Óleo de soja', 'Óleo de soja para o preparo das refeições servidas diariamente.',
+     'ALIMENTOS', 60, 'LITROS', 0, 'ABERTA',
+     (SELECT codigo FROM instituicao_receptora WHERE email = 'instituto.caminhos@hubdoacoes.com')),
+    ('Cobertores', 'Cobertores para apoiar famílias e pessoas em situação de vulnerabilidade no inverno.',
+     'ROUPAS', 80, 'UNIDADES', 32, 'PARCIALMENTE_ATENDIDA',
+     (SELECT codigo FROM instituicao_receptora WHERE email = 'abraco.local@hubdoacoes.com')),
+    ('Agasalhos infantis', 'Casacos e blusas de frio para crianças de 2 a 12 anos.',
+     'ROUPAS', 50, 'UNIDADES', 0, 'ABERTA',
+     (SELECT codigo FROM instituicao_receptora WHERE email = 'abraco.local@hubdoacoes.com')),
+    ('Calçados', 'Calçados fechados em bom estado, de todos os tamanhos.',
+     'ROUPAS', 40, 'UNIDADES', 0, 'ABERTA',
+     (SELECT codigo FROM instituicao_receptora WHERE email = 'abraco.local@hubdoacoes.com')),
+    ('Sabonetes', 'Itens de higiene pessoal para os kits de cuidado distribuídos pela casa.',
+     'HIGIENE', 200, 'UNIDADES', 70, 'PARCIALMENTE_ATENDIDA',
+     (SELECT codigo FROM instituicao_receptora WHERE email = 'novos.lacos@hubdoacoes.com')),
+    ('Pasta de dente', 'Cremes dentais para os kits de higiene bucal.',
+     'HIGIENE', 120, 'UNIDADES', 0, 'ABERTA',
+     (SELECT codigo FROM instituicao_receptora WHERE email = 'novos.lacos@hubdoacoes.com')),
+    ('Fraldas descartáveis', 'Fraldas infantis de tamanhos M e G para bebês acolhidos.',
+     'OUTROS', 30, 'PACOTES', 0, 'ABERTA',
+     (SELECT codigo FROM instituicao_receptora WHERE email = 'novos.lacos@hubdoacoes.com')),
+    ('Materiais escolares', 'Cadernos, lápis e mochilas para o início do ano letivo.',
+     'OUTROS', 100, 'UNIDADES', 0, 'ABERTA',
+     (SELECT codigo FROM instituicao_receptora WHERE email = 'novos.lacos@hubdoacoes.com'));

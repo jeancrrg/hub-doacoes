@@ -1,7 +1,7 @@
 package com.hubdoacoes.necessidade.domain.dto.request;
 
-import com.hubdoacoes.necessidade.domain.entity.Categoria;
-import com.hubdoacoes.necessidade.domain.entity.UnidadeMedida;
+import com.hubdoacoes.necessidade.domain.enums.Categoria;
+import com.hubdoacoes.necessidade.domain.enums.UnidadeMedida;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Positive;

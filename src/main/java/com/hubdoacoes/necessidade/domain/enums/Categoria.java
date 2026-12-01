@@ -1,4 +1,4 @@
-package com.hubdoacoes.necessidade.domain.entity;
+package com.hubdoacoes.necessidade.domain.enums;
 
 public enum Categoria {
     ALIMENTOS,

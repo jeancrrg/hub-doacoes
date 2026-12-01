@@ -2,10 +2,12 @@ package com.hubdoacoes.necessidade.service;
 
 import com.hubdoacoes.cadastro.CadastroConsulta;
 import com.hubdoacoes.cadastro.CadastroConsulta.InstituicaoPublica;
+import com.hubdoacoes.necessidade.domain.dto.MinhasNecessidades;
+import com.hubdoacoes.necessidade.domain.dto.NecessidadeComInstituicao;
 import com.hubdoacoes.necessidade.domain.dto.request.CadastrarNecessidadeRequest;
-import com.hubdoacoes.necessidade.domain.entity.Categoria;
+import com.hubdoacoes.necessidade.domain.enums.Categoria;
 import com.hubdoacoes.necessidade.domain.entity.Necessidade;
-import com.hubdoacoes.necessidade.domain.entity.StatusNecessidade;
+import com.hubdoacoes.necessidade.domain.enums.StatusNecessidade;
 import com.hubdoacoes.necessidade.domain.mapper.NecessidadeMapper;
 import com.hubdoacoes.necessidade.repository.NecessidadeRepository;
 import com.hubdoacoes.shared.busca.PadraoLike;

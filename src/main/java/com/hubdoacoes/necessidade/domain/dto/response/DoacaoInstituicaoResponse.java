@@ -1,6 +1,6 @@
 package com.hubdoacoes.necessidade.domain.dto.response;
 
-import com.hubdoacoes.necessidade.domain.entity.StatusDoacao;
+import com.hubdoacoes.necessidade.domain.enums.StatusDoacao;
 
 import java.time.LocalDate;
 

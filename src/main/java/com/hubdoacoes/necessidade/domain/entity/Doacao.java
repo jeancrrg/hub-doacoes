@@ -1,5 +1,6 @@
 package com.hubdoacoes.necessidade.domain.entity;
 
+import com.hubdoacoes.necessidade.domain.enums.StatusDoacao;
 import com.hubdoacoes.shared.exception.RegraDeNegocioException;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;

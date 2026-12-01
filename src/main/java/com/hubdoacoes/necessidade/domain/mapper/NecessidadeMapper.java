@@ -9,8 +9,8 @@ import com.hubdoacoes.necessidade.domain.dto.response.NecessidadeInstituicaoResp
 import com.hubdoacoes.necessidade.domain.dto.response.NecessidadePublicaResponse;
 import com.hubdoacoes.necessidade.domain.dto.response.OrientacoesResponse;
 import com.hubdoacoes.necessidade.domain.entity.Necessidade;
-import com.hubdoacoes.necessidade.service.MinhasNecessidades;
-import com.hubdoacoes.necessidade.service.NecessidadeComInstituicao;
+import com.hubdoacoes.necessidade.domain.dto.MinhasNecessidades;
+import com.hubdoacoes.necessidade.domain.dto.NecessidadeComInstituicao;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 

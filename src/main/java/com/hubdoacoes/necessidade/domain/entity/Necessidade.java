@@ -1,5 +1,8 @@
 package com.hubdoacoes.necessidade.domain.entity;
 
+import com.hubdoacoes.necessidade.domain.enums.Categoria;
+import com.hubdoacoes.necessidade.domain.enums.StatusNecessidade;
+import com.hubdoacoes.necessidade.domain.enums.UnidadeMedida;
 import com.hubdoacoes.shared.exception.RecursoNaoEncontradoException;
 import com.hubdoacoes.shared.exception.RegraDeNegocioException;
 import jakarta.persistence.CascadeType;

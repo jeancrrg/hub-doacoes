@@ -1,8 +1,8 @@
 package com.hubdoacoes.necessidade.domain.dto.response;
 
-import com.hubdoacoes.necessidade.domain.entity.Categoria;
-import com.hubdoacoes.necessidade.domain.entity.StatusNecessidade;
-import com.hubdoacoes.necessidade.domain.entity.UnidadeMedida;
+import com.hubdoacoes.necessidade.domain.enums.Categoria;
+import com.hubdoacoes.necessidade.domain.enums.StatusNecessidade;
+import com.hubdoacoes.necessidade.domain.enums.UnidadeMedida;
 
 public record NecessidadeDetalheResponse(
         Long codigo,

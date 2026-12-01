@@ -1,11 +1,11 @@
 package com.hubdoacoes.necessidade;
 
-import com.hubdoacoes.necessidade.domain.entity.Categoria;
+import com.hubdoacoes.necessidade.domain.enums.Categoria;
 import com.hubdoacoes.necessidade.domain.entity.Doacao;
 import com.hubdoacoes.necessidade.domain.entity.Necessidade;
-import com.hubdoacoes.necessidade.domain.entity.StatusDoacao;
-import com.hubdoacoes.necessidade.domain.entity.StatusNecessidade;
-import com.hubdoacoes.necessidade.domain.entity.UnidadeMedida;
+import com.hubdoacoes.necessidade.domain.enums.StatusDoacao;
+import com.hubdoacoes.necessidade.domain.enums.StatusNecessidade;
+import com.hubdoacoes.necessidade.domain.enums.UnidadeMedida;
 import com.hubdoacoes.shared.exception.RegraDeNegocioException;
 import org.junit.jupiter.api.Test;
 

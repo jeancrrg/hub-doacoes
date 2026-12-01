@@ -1,8 +1,8 @@
 package com.hubdoacoes.necessidade.repository;
 
-import com.hubdoacoes.necessidade.domain.entity.Categoria;
+import com.hubdoacoes.necessidade.domain.enums.Categoria;
 import com.hubdoacoes.necessidade.domain.entity.Necessidade;
-import com.hubdoacoes.necessidade.domain.entity.StatusNecessidade;
+import com.hubdoacoes.necessidade.domain.enums.StatusNecessidade;
 import jakarta.persistence.LockModeType;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Lock;

@@ -5,7 +5,7 @@ import com.hubdoacoes.necessidade.domain.dto.response.MinhasNecessidadesResponse
 import com.hubdoacoes.necessidade.domain.dto.response.NecessidadeDetalheResponse;
 import com.hubdoacoes.necessidade.domain.dto.response.NecessidadeInstituicaoResponse;
 import com.hubdoacoes.necessidade.domain.dto.response.NecessidadePublicaResponse;
-import com.hubdoacoes.necessidade.domain.entity.Categoria;
+import com.hubdoacoes.necessidade.domain.enums.Categoria;
 import com.hubdoacoes.necessidade.domain.entity.Necessidade;
 import com.hubdoacoes.necessidade.domain.mapper.NecessidadeMapper;
 import com.hubdoacoes.necessidade.service.NecessidadeService;

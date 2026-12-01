@@ -1,6 +1,7 @@
 package com.hubdoacoes.necessidade.service;
 
 import com.hubdoacoes.cadastro.CadastroConsulta;
+import com.hubdoacoes.necessidade.domain.dto.DoacaoComNomeDoador;
 import com.hubdoacoes.necessidade.domain.entity.Doacao;
 import com.hubdoacoes.necessidade.domain.entity.Necessidade;
 import com.hubdoacoes.necessidade.repository.NecessidadeRepository;

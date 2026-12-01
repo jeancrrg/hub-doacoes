@@ -1,4 +1,4 @@
-package com.hubdoacoes.necessidade.service;
+package com.hubdoacoes.necessidade.domain.dto;
 
 import com.hubdoacoes.necessidade.domain.entity.Necessidade;
 

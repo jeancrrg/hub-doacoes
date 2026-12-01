@@ -29,6 +29,14 @@ Variável de ambiente opcional (obrigatória fora do desenvolvimento):
 
 Testes automatizados: `mvn test`.
 
+Na primeira execução a aplicação já carrega dados de demonstração (migração `db/seed/V7__dados_demonstracao.sql`): 3 instituições e 10 necessidades, para o doador ver opções logo após se cadastrar. Os testes automatizados não carregam esses dados. As instituições de demonstração têm senha `senha12345`:
+
+| Instituição | E-mail |
+|---|---|
+| Instituto Caminhos (Santa Mônica) | `instituto.caminhos@hubdoacoes.com` |
+| Associação Abraço Local (Martins) | `abraco.local@hubdoacoes.com` |
+| Casa Novos Laços (Planalto) | `novos.lacos@hubdoacoes.com` |
+
 Para usar: cadastre uma instituição e um doador em "Cadastrar-se", entre com cada um e percorra o fluxo (publicar necessidade, doar, confirmar recebimento).
 
 ## Arquitetura
